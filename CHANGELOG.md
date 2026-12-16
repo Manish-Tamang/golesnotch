@@ -2,6 +2,12 @@
 
 All notable changes to Notch. Versions follow [Semantic Versioning](https://semver.org); downloads are on the [Releases](https://github.com/Manish-Tamang/golesnotch/releases) page.
 
+## Unreleased
+
+### Changed
+
+- The exe is now `golenotch.exe`, and the release zips are `golenotch-<version>-…zip`. If **Start with Windows** is on, turn it off and on again after switching to the new exe.
+
 ## 0.6.1 — 2026-12-16
 
 ### Changed

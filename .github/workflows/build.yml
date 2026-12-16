@@ -63,10 +63,10 @@ jobs:
             -p:PublishSingleFile=true -p:DebugType=none `
             -p:Version=$version -o publish/runtime
 
-          Compress-Archive publish/portable/Notch.exe "Notch-$version-win-x64-portable.zip"
-          Compress-Archive publish/runtime/Notch.exe "Notch-$version-win-x64-requires-dotnet10.zip"
+          Compress-Archive publish/portable/golenotch.exe "golenotch-$version-win-x64-portable.zip"
+          Compress-Archive publish/runtime/golenotch.exe "golenotch-$version-win-x64-requires-dotnet10.zip"
 
-          Get-FileHash Notch-*.zip -Algorithm SHA256 |
+          Get-FileHash golenotch-*.zip -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
             Set-Content checksums.txt
 
@@ -81,10 +81,10 @@ jobs:
 
           | File | Needs |
           | --- | --- |
-          | **Notch-$env:VERSION-win-x64-portable.zip** | Nothing. Recommended. |
-          | Notch-$env:VERSION-win-x64-requires-dotnet10.zip | The [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download) |
+          | **golenotch-$env:VERSION-win-x64-portable.zip** | Nothing. Recommended. |
+          | golenotch-$env:VERSION-win-x64-requires-dotnet10.zip | The [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download) |
 
-          Unzip and run ``Notch.exe``. Windows 10 (2004 or later) or Windows 11, 64-bit.
+          Unzip and run ``golenotch.exe``. Windows 10 (2004 or later) or Windows 11, 64-bit.
 
           > Windows SmartScreen may warn you the first time, because the exe isn't code-signed. Click **More info → Run anyway**.
 
@@ -95,5 +95,5 @@ jobs:
           ``````
           "@
 
-          gh release create "${{ github.ref_name }}" Notch-*.zip `
-            --title "Notch $env:VERSION" --notes $notes --verify-tag
+          gh release create "${{ github.ref_name }}" golenotch-*.zip `
+            --title "golenotch $env:VERSION" --notes $notes --verify-tag
