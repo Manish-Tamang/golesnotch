@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Assets/logo.gif" width="128" alt="Notch logo">
+  <img src="Assets/logo.gif" width="128" alt="golenotch logo">
 </p>
 
-<h1 align="center">Notch</h1>
+<h1 align="center">golenotch</h1>
 
 <p align="center">
   An animated notch for the top of your Windows screen.<br>
