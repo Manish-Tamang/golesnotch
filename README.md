@@ -100,6 +100,7 @@ Right-click the notch and choose **Settings**, or hover the page dots and click 
 | Sleep when idle | 10 s | Off, 5, 10 or 30 seconds |
 | Hide in fullscreen | On | Hides while a fullscreen app is focused |
 | Start with Windows | Off | Adds the running exe to your sign-in apps |
+| Draw with the graphics card | Off | Uses about 240 MB more memory; applies after a restart |
 | File shelf | On | |
 | Notifications page | On | |
 | Focus timer page | On | |
