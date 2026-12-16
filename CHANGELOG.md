@@ -2,6 +2,24 @@
 
 All notable changes to Notch. Versions follow [Semantic Versioning](https://semver.org); downloads are on the [Releases](https://github.com/Manish-Tamang/golesnotch/releases) page.
 
+## 0.6.0 — 2026-12-16
+
+### Added
+
+- **An app icon**, for the exe and the settings window.
+- **Page arrows.** Small arrows on the sides of the open notch step to the previous and next page.
+
+### Fixed
+
+- In floating style, the sleeping notch disappeared instead of tucking into the top edge.
+
+### Changed
+
+- The page icons open almost as soon as the pointer reaches the page dots, and the dots spread out into the icons.
+- The equalizer stops while a fullscreen app hides the notch, so it uses no CPU then.
+- The volume follows a new speaker or headset when Windows reports it, instead of checking every 3 seconds.
+- The portable download is no longer compressed inside the exe, so it doesn't unpack itself every time it starts. The exe is larger once unzipped; the zip is about the same.
+
 ## 0.5.0 — 2026-11-27
 
 ### Added
