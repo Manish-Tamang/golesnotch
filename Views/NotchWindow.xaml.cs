@@ -373,6 +373,7 @@ public partial class NotchWindow : Window
                 height = SleepHeight;
                 radius = SleepHeight / 2;
                 edge = IslandEdge.Tucked;
+                gap = 0;
                 break;
             case Mode.Hud:
                 width = HudWidth;
@@ -393,6 +394,7 @@ public partial class NotchWindow : Window
                 break;
         }
 
+        IslandBody.ShiftBy(Island.Margin.Top - gap);
         Island.Margin = new Thickness(0, gap, 0, 0);
 
         if (_mode == Mode.Expanded)

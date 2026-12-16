@@ -38,6 +38,12 @@ public sealed class Spring
         Velocity = 0;
     }
 
+    public void Offset(double amount)
+    {
+        Value += amount;
+        Target += amount;
+    }
+
     /// <summary>Heads for a new target, keeping the current velocity.</summary>
     /// <param name="response">Roughly how long the move takes, in seconds.</param>
     /// <param name="dampingRatio">1 arrives without overshoot; lower values bounce a little.</param>

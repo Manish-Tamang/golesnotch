@@ -138,6 +138,14 @@ public sealed class IslandShape : FrameworkElement
         }
     }
 
+    public void ShiftBy(double amount)
+    {
+        if (amount == 0) return;
+        _top.Offset(amount);
+        _height.Offset(amount);
+        Apply();
+    }
+
     /// <summary>
     /// Tints the lower part of the island with a colour (taken from the album cover).
     /// Null fades the tint out.
