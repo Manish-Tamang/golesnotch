@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assets/logo.png" width="128" alt="Notch logo">
+  <img src="Assets/logo.gif" width="128" alt="Notch logo">
 </p>
 
 <h1 align="center">Notch</h1>
