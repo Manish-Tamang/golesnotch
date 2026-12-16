@@ -1070,7 +1070,7 @@ public partial class NotchWindow : Window
         PillText.HorizontalAlignment = showMedia ? HorizontalAlignment.Center : HorizontalAlignment.Right;
 
         // No point animating the bars while the pill is faded out.
-        PillBars.IsPlaying = showMedia && _np!.IsPlaying && _mode == Mode.Collapsed;
+        PillBars.IsPlaying = showMedia && _np!.IsPlaying && _mode == Mode.Collapsed && !_hiddenForFullscreen;
 
         if (showMedia)
         {
@@ -1450,6 +1450,7 @@ public partial class NotchWindow : Window
         _hiddenForFullscreen = hide;
 
         if (hide) SetMode(Mode.Collapsed);
+        UpdatePill();
 
         // Fully transparent pixels also stop receiving clicks, so the notch is truly out of the way.
         Island.IsHitTestVisible = !hide;
