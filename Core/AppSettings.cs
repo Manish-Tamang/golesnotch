@@ -31,6 +31,7 @@ public sealed class AppSettings
     /// against the top edge. 0 keeps it awake.
     /// </summary>
     public int SleepAfterSeconds { get; set; } = 10;
+    public bool GpuRendering { get; set; }
 
     // Features
     public bool ShowNotificationsPage { get; set; } = true;

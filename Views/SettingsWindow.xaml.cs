@@ -52,6 +52,7 @@ public partial class SettingsWindow : Window
         FullscreenToggle.IsChecked = s.HideInFullscreen;
         SelectSleepChoice(s.SleepAfterSeconds);
         PageIconsToggle.IsChecked = s.PageIcons;
+        GpuToggle.IsChecked = s.GpuRendering;
         StartupToggle.IsChecked = StartupRegistration.IsEnabled;
 
         ShelfPageToggle.IsChecked = s.ShowShelfPage;
@@ -169,6 +170,7 @@ public partial class SettingsWindow : Window
         {
             s.HideInFullscreen = FullscreenToggle.IsChecked == true;
             s.PageIcons = PageIconsToggle.IsChecked == true;
+            s.GpuRendering = GpuToggle.IsChecked == true;
             s.ShowShelfPage = ShelfPageToggle.IsChecked == true;
             s.ShowNotificationsPage = NotificationsPageToggle.IsChecked == true;
             s.ShowTimerPage = TimerPageToggle.IsChecked == true;

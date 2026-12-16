@@ -2,6 +2,12 @@
 
 All notable changes to Notch. Versions follow [Semantic Versioning](https://semver.org); downloads are on the [Releases](https://github.com/Manish-Tamang/golesnotch/releases) page.
 
+## 0.6.1 — 2026-12-16
+
+### Changed
+
+- **Much less memory.** Notch now draws in software instead of on the graphics card. On an Intel laptop it went from about 300 MB to about 64 MB, with the same CPU use and the same animations. To draw on the graphics card again, turn on Settings → Behaviour → **Draw with the graphics card** and restart Notch.
+
 ## 0.6.0 — 2026-12-16
 
 ### Added
