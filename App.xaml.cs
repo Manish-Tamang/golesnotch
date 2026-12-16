@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Notch.Core;
@@ -37,6 +39,8 @@ public partial class App : Application
         var services = new AppServices();
         _services = services;
         Theme.ApplyAccent(services.Settings.Current.Accent);
+        if (!services.Settings.Current.GpuRendering)
+            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         var notch = new NotchWindow(services);
         MainWindow = notch;
