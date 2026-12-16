@@ -7,17 +7,24 @@ using Notch.Core;
 namespace Notch.Controls;
 
 /// <summary>The row of dots under the open notch. The current page's dot is a short bar.</summary>
-public sealed class PageDots : StackPanel
+public sealed class PageDots : Border
 {
     const double DotSize = 4;
     const double ActiveWidth = 14;
     const double DimOpacity = 0.35;
+    const double DotPadding = 3;
 
+    public const double Pitch = DotSize + 2 * DotPadding;
+
+    readonly StackPanel _row = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
     readonly List<Border> _dots = new();
+    readonly List<TranslateTransform> _shifts = new();
 
     public PageDots()
     {
-        Orientation = Orientation.Horizontal;
+        Background = Brushes.Transparent;
+        Padding = new Thickness(36, 0, 36, 0);
+        Child = _row;
     }
 
     /// <summary>A dot was clicked. The argument is the page index.</summary>
@@ -25,8 +32,9 @@ public sealed class PageDots : StackPanel
 
     public void SetCount(int count)
     {
-        Children.Clear();
+        _row.Children.Clear();
         _dots.Clear();
+        _shifts.Clear();
 
         for (int i = 0; i < count; i++)
         {
@@ -39,12 +47,15 @@ public sealed class PageDots : StackPanel
                 Opacity = DimOpacity,
             };
 
+            var shift = new TranslateTransform();
+
             // A larger invisible area around each dot, so it's easy to click.
             var target = new Border
             {
                 Background = Brushes.Transparent,
-                Padding = new Thickness(3, 6, 3, 6),
+                Padding = new Thickness(DotPadding, 6, DotPadding, 6),
                 Cursor = Cursors.Hand,
+                RenderTransform = shift,
                 Child = dot,
             };
 
@@ -56,7 +67,8 @@ public sealed class PageDots : StackPanel
             };
 
             _dots.Add(dot);
-            Children.Add(target);
+            _shifts.Add(shift);
+            _row.Children.Add(target);
         }
 
         Visibility = count > 1 ? Visibility.Visible : Visibility.Collapsed;
@@ -79,6 +91,23 @@ public sealed class PageDots : StackPanel
                 Motion.Set(_dots[i], WidthProperty, width);
                 Motion.Set(_dots[i], OpacityProperty, opacity);
             }
+        }
+    }
+
+    public void Spread(double pitch, double shift, bool animate)
+    {
+        double middle = (_shifts.Count - 1) / 2.0;
+        bool spreading = pitch != 0;
+
+        for (int i = 0; i < _shifts.Count; i++)
+        {
+            double x = (i - middle) * pitch + shift;
+            if (!animate)
+                Motion.Set(_shifts[i], TranslateTransform.XProperty, x);
+            else if (spreading)
+                Motion.To(_shifts[i], TranslateTransform.XProperty, x, 200);
+            else
+                Motion.To(_shifts[i], TranslateTransform.XProperty, x, 320, Motion.Spring());
         }
     }
 }

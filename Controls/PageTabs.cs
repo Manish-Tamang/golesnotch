@@ -20,6 +20,10 @@ public sealed class PageTabs : Border
     static readonly Brush IdleBrush = Frozen(0x99);
     static readonly Brush HoverBrush = Frozen(0x24);
 
+    public const double ButtonWidth = 34;
+    const double DividerMargin = 4;
+    public const double TrailingWidth = 1 + 2 * DividerMargin + ButtonWidth;
+
     readonly StackPanel _row = new() { Orientation = Orientation.Horizontal };
     readonly List<TextBlock> _icons = new();
 
@@ -54,7 +58,7 @@ public sealed class PageTabs : Border
             Width = 1,
             Height = 14,
             Fill = HoverBrush,
-            Margin = new Thickness(4, 0, 4, 0),
+            Margin = new Thickness(DividerMargin, 0, DividerMargin, 0),
             VerticalAlignment = VerticalAlignment.Center,
         });
 
@@ -87,7 +91,7 @@ public sealed class PageTabs : Border
 
         var button = new Border
         {
-            Width = 34,
+            Width = ButtonWidth,
             Height = 24,
             CornerRadius = new CornerRadius(12),
             Background = Brushes.Transparent,
