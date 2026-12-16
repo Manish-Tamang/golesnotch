@@ -19,6 +19,8 @@ public sealed class VolumeService
 
     readonly object _gate = new();
     readonly Listener _listener;
+    readonly DeviceWatcher _deviceWatcher;
+    IMMDeviceEnumerator? _watchedEnumerator;
     IAudioEndpointVolume? _endpoint;
     string? _deviceId;
     Timer? _rebind;
@@ -26,6 +28,7 @@ public sealed class VolumeService
     public VolumeService()
     {
         _listener = new Listener(OnNotified);
+        _deviceWatcher = new DeviceWatcher(() => Task.Run(Bind));
     }
 
     /// <summary>0 to 1.</summary>
@@ -41,8 +44,13 @@ public sealed class VolumeService
     public void Start()
     {
         // The default device changes when headphones are plugged in or a Bluetooth
-        // speaker connects, so look again every few seconds and follow it.
-        _rebind = new Timer(_ => Bind(), null, TimeSpan.Zero, TimeSpan.FromSeconds(3));
+        // speaker connects. Windows says when; the slow timer is a fallback for when there
+        // was no device yet or the audio service restarted.
+        _rebind = new Timer(_ =>
+        {
+            WatchDevices();
+            Bind();
+        }, null, TimeSpan.Zero, TimeSpan.FromSeconds(30));
     }
 
     double? _pendingLevel;
@@ -177,6 +185,38 @@ public sealed class VolumeService
 
         Changed?.Invoke();
         Adjusted?.Invoke();
+    }
+
+    void WatchDevices()
+    {
+        if (_watchedEnumerator != null) return;
+        try
+        {
+            var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+            if (enumerator.RegisterEndpointNotificationCallback(_deviceWatcher) == 0)
+                _watchedEnumerator = enumerator;
+        }
+        catch
+        {
+        }
+    }
+
+    sealed class DeviceWatcher : IMMNotificationClient
+    {
+        readonly Action _changed;
+
+        public DeviceWatcher(Action changed) => _changed = changed;
+
+        public int OnDefaultDeviceChanged(int dataFlow, int role, string? id)
+        {
+            if (dataFlow == RenderDevices && role == ConsoleRole) _changed();
+            return 0;
+        }
+
+        public int OnDeviceStateChanged(string? id, int newState) => 0;
+        public int OnDeviceAdded(string? id) => 0;
+        public int OnDeviceRemoved(string? id) => 0;
+        public int OnPropertyValueChanged(string? id, PropertyKey key) => 0;
     }
 
     /// <summary>The object Windows calls back into.</summary>

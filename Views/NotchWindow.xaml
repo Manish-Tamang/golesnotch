@@ -90,6 +90,9 @@
             <c:PageTabs x:Name="Tabs" HorizontalAlignment="Center" VerticalAlignment="Top"
                         Opacity="0" IsHitTestVisible="False"/>
 
+            <c:PageArrow x:Name="PrevArrow" Opacity="0" IsHitTestVisible="False"/>
+            <c:PageArrow x:Name="NextArrow" Next="True" Opacity="0" IsHitTestVisible="False"/>
+
             <!-- Copies of the clock, cover and timer that fly between the pill and the open page -->
             <Canvas x:Name="MorphLayer" IsHitTestVisible="False"/>
         </Grid>

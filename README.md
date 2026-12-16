@@ -66,6 +66,7 @@ This creates `publish\Notch.exe`. It needs the [.NET 10 Desktop Runtime](https:/
 | Swipe two fingers sideways on the touchpad | Switch between pages |
 | Scroll the mouse wheel, or click a dot | Switch between pages |
 | Hover the page dots | Show the page icons and the settings button |
+| Click the arrows on the sides | Previous or next page |
 | Click the lyrics button on the music page | Turn lyrics on or off |
 | Click a notification | Enlarge it; click again to shrink it |
 | Click a "device connected" popup | Open the drive or device |

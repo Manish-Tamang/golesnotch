@@ -40,12 +40,15 @@ public partial class NotchWindow : Window
     const double TabsHeight = 30;        // height of the page-icon capsule
     const double TabsBottom = 8;         // its distance from the island's bottom edge
     const double TabsRoom = 26;          // extra island height while the icons are showing
-    const double TabsIntentMs = 380;     // the pointer must rest on the page dots this long
-    const double TabsIntentDrift = 10;   // and move less than this, before the icons open
+    const double TabsIntentMs = 90;      // the pointer must stay on the page dots this long before the icons open
     const double HiddenScale = 0.94;     // views shrink slightly while faded out
     const double HiddenBlur = 8;         // and blur, so they melt into the island rather than pop
     const double SleepWidth = 96;        // the strip the notch tucks into while asleep
     const double SleepHeight = 6;
+    const double ArrowSize = 18;
+    const double ArrowInset = 3;
+    const double TabsHiddenScaleX = 0.5;
+    const double TabsHiddenScaleY = 0.7;
 
     // A fullscreen window has to stay in front this long before the notch hides for it.
     // Switchers, launchers and screenshot overlays cover the screen only briefly.
@@ -70,11 +73,14 @@ public partial class NotchWindow : Window
     readonly ScaleTransform _expandedScale = new(HiddenScale, HiddenScale);
     readonly TranslateTransform _dotsShift = new();
     readonly TranslateTransform _tabsShift = new();
+    readonly ScaleTransform _tabsScale = new(TabsHiddenScaleX, TabsHiddenScaleY);
+    readonly TranslateTransform _prevArrowShift = new();
+    readonly TranslateTransform _nextArrowShift = new();
 
     readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(1) };
     readonly DispatcherTimer _openDelay = new() { Interval = TimeSpan.FromMilliseconds(90) };
     readonly DispatcherTimer _closeDelay = new() { Interval = TimeSpan.FromMilliseconds(260) };
-    readonly DispatcherTimer _tabsCloseDelay = new() { Interval = TimeSpan.FromMilliseconds(320) };
+    readonly DispatcherTimer _tabsCloseDelay = new() { Interval = TimeSpan.FromMilliseconds(180) };
     readonly DispatcherTimer _tabsOpenDelay = new() { Interval = TimeSpan.FromMilliseconds(TabsIntentMs) };
     readonly DispatcherTimer _hudTimer = new();
     readonly DispatcherTimer _fullscreenCheck = new() { Interval = TimeSpan.FromSeconds(1.5) };
@@ -91,8 +97,6 @@ public partial class NotchWindow : Window
     DateTime? _fullscreenSince;
 
     bool _tabsOpen;
-    Point _dotsHoverStart;  // where the pointer came onto the page dots
-    bool _tabsPlaced;   // the icon row is already on screen, so move it rather than place it
 
     NowPlaying? _np;
     BitmapImage? _pillArt;
@@ -131,7 +135,15 @@ public partial class NotchWindow : Window
         HudView.RenderTransform = _hudScale;
         ExpandedView.RenderTransform = _expandedScale;
         Dots.RenderTransform = _dotsShift;
-        Tabs.RenderTransform = _tabsShift;
+        var tabsTransform = new TransformGroup();
+        tabsTransform.Children.Add(_tabsScale);
+        tabsTransform.Children.Add(_tabsShift);
+        Tabs.RenderTransformOrigin = new Point(0.5, 0.5);
+        Tabs.RenderTransform = tabsTransform;
+        PrevArrow.RenderTransform = _prevArrowShift;
+        NextArrow.RenderTransform = _nextArrowShift;
+        PrevArrow.Clicked += () => GoToPage(_pageIndex - 1);
+        NextArrow.Clicked += () => GoToPage(_pageIndex + 1);
 
         _music = new MusicPage(app);
         _notifications = new NotificationsPage(app);
@@ -172,7 +184,7 @@ public partial class NotchWindow : Window
 
         // Page dots, and the icon row that replaces them on hover.
         Dots.Selected += GoToPage;
-        Dots.MouseEnter += (_, e) => OnDotsHovered(e);
+        Dots.MouseEnter += (_, _) => OnDotsHovered();
         Dots.MouseLeave += (_, _) =>
         {
             _tabsOpenDelay.Stop(); // passed over on the way somewhere else
@@ -361,6 +373,7 @@ public partial class NotchWindow : Window
                 height = SleepHeight;
                 radius = SleepHeight / 2;
                 edge = IslandEdge.Tucked;
+                gap = 0;
                 break;
             case Mode.Hud:
                 width = HudWidth;
@@ -381,22 +394,35 @@ public partial class NotchWindow : Window
                 break;
         }
 
+        IslandBody.ShiftBy(Island.Margin.Top - gap);
         Island.Margin = new Thickness(0, gap, 0, 0);
 
-        // The icon row appears in place, over the dots, and the island grows down around
-        // it. Once it is showing it glides to follow page-height changes.
-        double tabsY = height - TabsHeight - TabsBottom;
-        if (animate && _tabsOpen && _tabsPlaced)
-            Motion.To(_tabsShift, TranslateTransform.YProperty, tabsY, 420, Motion.Settle());
-        else
-            Motion.Set(_tabsShift, TranslateTransform.YProperty, tabsY);
-        _tabsPlaced = _tabsOpen;
+        if (_mode == Mode.Expanded)
+        {
+            double arrowY = Math.Round((CurrentPage.PageHeight - ArrowSize) / 2);
+            bool glide = animate && (PrevArrow.IsHitTestVisible || NextArrow.IsHitTestVisible);
+            foreach (var shift in new[] { _prevArrowShift, _nextArrowShift })
+            {
+                if (glide) Motion.To(shift, TranslateTransform.YProperty, arrowY, 420, Motion.Settle());
+                else Motion.Set(shift, TranslateTransform.YProperty, arrowY);
+            }
+        }
 
         IslandBody.MoveTo(width, height, radius, edge, gap, animate);
     }
 
-    /// <summary>Keeps the page dots just above the island's bottom edge as it moves.</summary>
-    void OnIslandMoved() => _dotsShift.Y = IslandBody.CurrentHeight - DotsHeight;
+    /// <summary>Keeps the page dots and icons on the island's bottom edge, and the page arrows on its sides, as it moves.</summary>
+    void OnIslandMoved()
+    {
+        double bottom = IslandBody.CurrentHeight;
+        _dotsShift.Y = bottom - DotsHeight;
+        _tabsShift.Y = bottom - TabsHeight - TabsBottom;
+
+        var body = IslandBody.Outline.Rect;
+        if (body.IsEmpty) return;
+        _prevArrowShift.X = body.Left + ArrowInset;
+        _nextArrowShift.X = body.Right - ArrowInset - ArrowSize;
+    }
 
     /// <summary>Fades in the view for the current mode and fades the others out.</summary>
     void ApplyViews(bool animate)
@@ -406,8 +432,46 @@ public partial class NotchWindow : Window
         FadeView(CollapsedView, null, _mode == Mode.Collapsed, animate);
         FadeView(HudView, _hudScale, _mode == Mode.Hud, animate);
         FadeView(ExpandedView, _expandedScale, expanded, animate);
-        FadeView(Dots, null, expanded && _pages.Count > 1 && !_tabsOpen, animate);
-        FadeView(Tabs, null, expanded && _tabsOpen, animate);
+        ApplyNavigation(animate);
+    }
+
+    void ApplyNavigation(bool animate)
+    {
+        bool expanded = _mode == Mode.Expanded;
+        bool several = _pages.Count > 1;
+        bool tabs = expanded && _tabsOpen;
+
+        ShowNav(Dots, expanded && several && !tabs, animate, inMs: 160, outMs: tabs ? 110 : 70);
+        if (tabs) Dots.Spread(PageTabs.ButtonWidth - PageDots.Pitch, -PageTabs.TrailingWidth / 2, animate);
+        else Dots.Spread(0, 0, animate);
+
+        ShowNav(Tabs, tabs, animate, inMs: 140, outMs: 90);
+        double scaleX = tabs ? 1 : TabsHiddenScaleX;
+        double scaleY = tabs ? 1 : TabsHiddenScaleY;
+        if (animate)
+        {
+            var ease = tabs ? Motion.Spring() : Motion.Settle();
+            Motion.To(_tabsScale, ScaleTransform.ScaleXProperty, scaleX, tabs ? 340 : 160, ease);
+            Motion.To(_tabsScale, ScaleTransform.ScaleYProperty, scaleY, tabs ? 340 : 160, ease);
+        }
+        else
+        {
+            Motion.Set(_tabsScale, ScaleTransform.ScaleXProperty, scaleX);
+            Motion.Set(_tabsScale, ScaleTransform.ScaleYProperty, scaleY);
+        }
+
+        bool arrows = expanded && several;
+        ShowNav(PrevArrow, arrows && _pageIndex > 0, animate, inMs: 260, outMs: 110);
+        ShowNav(NextArrow, arrows && _pageIndex < _pages.Count - 1, animate, inMs: 260, outMs: 110);
+    }
+
+    static void ShowNav(UIElement element, bool show, bool animate, double inMs, double outMs)
+    {
+        bool wasShown = element.IsHitTestVisible;
+        element.IsHitTestVisible = show;
+
+        if (!animate) Motion.Set(element, OpacityProperty, show ? 1 : 0);
+        else if (wasShown != show) Motion.To(element, OpacityProperty, show ? 1 : 0, show ? inMs : outMs);
     }
 
     static void FadeView(UIElement view, ScaleTransform? scale, bool show, bool animate)
@@ -563,6 +627,7 @@ public partial class NotchWindow : Window
         Dots.SetActive(index, animate: true);
         Tabs.SetActive(index);
         ApplyIsland(animate: true);
+        ApplyNavigation(animate: true);
         UpdateGlow();
     }
 
@@ -575,17 +640,15 @@ public partial class NotchWindow : Window
     // ================= Page icons =================
 
     /// <summary>
-    /// The pointer reached the page dots. The icons open only if it rests there for a
-    /// moment, so sweeping down out of the notch, or brushing the bottom edge while using
-    /// a page, doesn't open them by accident.
+    /// The pointer reached the page dots. The icons open once it has stayed there for a
+    /// moment, so sweeping down out of the notch doesn't open them by accident.
     /// </summary>
-    void OnDotsHovered(MouseEventArgs e)
+    void OnDotsHovered()
     {
         if (!Settings.PageIcons || _mode != Mode.Expanded) return;
         _tabsCloseDelay.Stop();
         if (_tabsOpen) return;
 
-        _dotsHoverStart = e.GetPosition(Island);
         Restart(_tabsOpenDelay);
     }
 
@@ -593,15 +656,6 @@ public partial class NotchWindow : Window
     {
         _tabsOpenDelay.Stop();
         if (_tabsOpen || _mode != Mode.Expanded || !IsCursorOver(Dots)) return;
-
-        // Still drifting across: give it another moment and measure from here.
-        var now = Mouse.GetPosition(Island);
-        if ((now - _dotsHoverStart).Length > TabsIntentDrift)
-        {
-            _dotsHoverStart = now;
-            Restart(_tabsOpenDelay);
-            return;
-        }
 
         SetTabsOpen(true);
     }
@@ -620,15 +674,15 @@ public partial class NotchWindow : Window
 
         // WPF only notices what is under a still mouse when the mouse next moves, so
         // check where the cursor really is before closing under it.
-        if (_tabsOpen && !IsCursorOver(Tabs))
+        if (_tabsOpen && !IsCursorOver(Tabs, slack: 6))
             SetTabsOpen(false);
     }
 
-    static bool IsCursorOver(FrameworkElement element)
+    static bool IsCursorOver(FrameworkElement element, double slack = 0)
     {
         var point = Mouse.GetPosition(element);
-        return point.X >= 0 && point.Y >= 0
-            && point.X <= element.ActualWidth && point.Y <= element.ActualHeight;
+        return point.X >= -slack && point.Y >= -slack
+            && point.X <= element.ActualWidth + slack && point.Y <= element.ActualHeight + slack;
     }
 
     // ================= Mouse =================
@@ -1016,7 +1070,7 @@ public partial class NotchWindow : Window
         PillText.HorizontalAlignment = showMedia ? HorizontalAlignment.Center : HorizontalAlignment.Right;
 
         // No point animating the bars while the pill is faded out.
-        PillBars.IsPlaying = showMedia && _np!.IsPlaying && _mode == Mode.Collapsed;
+        PillBars.IsPlaying = showMedia && _np!.IsPlaying && _mode == Mode.Collapsed && !_hiddenForFullscreen;
 
         if (showMedia)
         {
@@ -1396,6 +1450,7 @@ public partial class NotchWindow : Window
         _hiddenForFullscreen = hide;
 
         if (hide) SetMode(Mode.Collapsed);
+        UpdatePill();
 
         // Fully transparent pixels also stop receiving clicks, so the notch is truly out of the way.
         Island.IsHitTestVisible = !hide;

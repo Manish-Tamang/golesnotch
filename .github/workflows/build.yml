@@ -55,7 +55,7 @@ jobs:
           # Runs anywhere: .NET is bundled into the exe.
           dotnet publish Notch.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableCompressionInSingleFile=true -p:DebugType=none `
+            -p:DebugType=none `
             -p:Version=$version -o publish/portable
 
           # Small: needs the .NET 10 Desktop Runtime installed.
